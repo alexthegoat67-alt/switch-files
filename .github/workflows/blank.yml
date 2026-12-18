@@ -1,0 +1,27 @@
+name: Fetch Full Switchroot ROM
+on:
+  workflow_dispatch:
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and Split ROM
+        run: |
+          HOST="download.switchroot.org"
+          PATH_DIR="android-10"
+          FILE="icosa-tab-20220408-rel.zip"
+          curl -fL -o "$FILE" "https://$HOST/$PATH_DIR/$FILE"
+          curl -fL -o hashes.txt "https://$HOST/$PATH_DIR/hashes.txt"
+          split -b 350M "$FILE" "${FILE}.part_"
+      - name: Upload Part 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: switchroot-part-1
+          path: icosa-tab-20220408-rel.zip.part_aa
+      - name: Upload Part 2 and Hashes
+        uses: actions/upload-artifact@v4
+        with:
+          name: switchroot-part-2
+          path: |
+            icosa-tab-20220408-rel.zip.part_ab
+            hashes.txt
